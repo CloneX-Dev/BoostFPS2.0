@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOOST FPS 2.0 — Мануал по оптимизации ПК для игр + NVIDIA</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 15 L65 40 L85 40 L65 60 L75 85 L50 70 L25 85 L35 60 L15 40 L35 40 Z' fill='%23a78bfa' /%3E%3C/svg%3E">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #05050e;
+            --surface: rgba(18, 16, 34, 0.7);
+            --accent1: #a78bfa;
+            --accent2: #f472b6;
+            --text: #e4e0f7;
+            --text-muted: #9b96bb;
+            --border: rgba(255, 255, 255, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .bg-glow1 {
+            position: absolute;
+            width: 70vw;
+            height: 70vw;
+            background: radial-gradient(circle, rgba(168, 130, 240, 0.12) 0%, transparent 70%);
+            top: -15%;
+            left: -15%;
+            animation: float1 12s ease-in-out infinite;
+        }
+        .bg-glow2 {
+            position: absolute;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(244, 114, 182, 0.08) 0%, transparent 70%);
+            bottom: -10%;
+            right: -10%;
+            animation: float2 10s ease-in-out infinite;
+        }
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse at 50% 50%, black 30%, transparent 70%);
+        }
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(2%, -1%); }
+            66% { transform: translate(-1%, 2%); }
+        }
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(-2%, -1%); }
+            66% { transform: translate(1%, 2%); }
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 8, 20, 0.75);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .logo {
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+        .seller-badge {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--border);
+            border-radius: 3rem;
+            padding: 0.5rem 1.2rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        .seller-badge i { color: var(--accent2); margin-right: 5px; }
+
+        .container {
+            width: 100%;
+            padding: 2rem 2rem;
+            flex: 1;
+        }
+
+        .card {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            transition: 0.3s;
+        }
+        .card:hover {
+            border-color: rgba(168, 130, 240, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid var(--accent1);
+            padding-left: 1.2rem;
+        }
+        .card h3 {
+            font-size: 1.35rem;
+            margin: 1.5rem 0 0.8rem;
+            color: #bbd4ff;
+        }
+        .card p {
+            margin-bottom: 1rem;
+            color: var(--text);
+            max-width: 80ch;
+        }
+        .card ul, .card ol {
+            margin: 0.8rem 0 1.2rem 1.8rem;
+            color: var(--text-muted);
+        }
+        .card li { margin-bottom: 0.6rem; }
+
+        .screenshot-img {
+            max-width: 100%;
+            border-radius: 1.5rem;
+            margin: 1.5rem 0;
+            border: 1px solid var(--border);
+            display: block;
+            transition: 0.3s;
+        }
+        .screenshot-img:hover {
+            transform: scale(1.01);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+            margin-right: 0.8rem;
+            margin-bottom: 0.8rem;
+            vertical-align: middle;
+            min-height: 3rem;
+            line-height: 1.2;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+        }
+        .btn-primary:hover {
+            box-shadow: 0 12px 30px rgba(236, 72, 153, 0.5);
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #ddd;
+            background: transparent;
+        }
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(255,255,255,0.5);
+            color: white;
+        }
+        .btn-download {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .btn-download:hover {
+            background: rgba(168, 130, 240, 0.2);
+            border-color: var(--accent1);
+            color: white;
+        }
+
+        .warning-box {
+            background: rgba(244, 114, 182, 0.1);
+            border-left: 4px solid var(--accent2);
+            padding: 1rem 1.5rem;
+            border-radius: 1rem;
+            margin: 1.2rem 0;
+            color: var(--text-muted);
+            display: inline-block;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .header { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+            .card { padding: 1.8rem; }
+            .btn { margin-right: 0.4rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-layer">
+    <div class="bg-glow1"></div>
+    <div class="bg-glow2"></div>
+    <div class="bg-grid"></div>
+</div>
+<div class="wrapper">
+    <header class="header">
+        <a href="#" class="logo">BOOST FPS 2.0</a>
+        <div class="seller-badge">
+            <i class="fas fa-user-circle"></i> Продавец: <strong>ShizzyBoost</strong>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Введение -->
+        <div class="card">
+            <h2><i class="fas fa-rocket"></i> Мануал по оптимизации ПК для игр + Настройка NVIDIA 2.0</h2>
+            <p>Это полностью обновленная версия первого гайда для оптимизации. Этот гайд — лучший старт, благодаря которому ты 100% поднимешь ФПС. Я собрал в нём буквально всё, что только может понадобиться.</p>
+        </div>
+
+        <!-- Шаг 0: Безопасность -->
+        <div class="card" id="step0">
+            <h2><i class="fas fa-shield-alt"></i> 0. Безопасность — точка восстановления</h2>
+            <p>Перед всеми действиями создайте точку восстановления, чтобы можно было откатить систему.</p>
+            <p><strong>Ручной способ:</strong></p>
+            <ol>
+                <li>Нажмите <code>Win + R</code>, введите <code>sysdm.cpl</code> и нажмите Enter.</li>
+                <li>Перейдите на вкладку «Защита системы».</li>
+                <li>Выберите системный диск (обычно C:) и нажмите «Создать».</li>
+                <li>Придумайте понятное название, например: «Перед установкой программы X».</li>
+                <li>Нажмите «Создать» и дождитесь завершения.</li>
+            </ol>
+            <img src="https://sun9-83.userapi.com/s/v1/ig2/y_bnFzqrD-fRAyiqldMejcY7pJXJZ7ROj2ChQcCcGRTZtgq08h5RMVxAT9Q7cTIQf7spMHmmmOQXcQKzhyD3ftkn.jpg?quality=95&as=32x17,48x26,72x38,108x58,160x85,240x128,360x192,480x256,540x288,640x342,720x385,792x423&from=bu&u=0-SKtuwoooOOhv9wL4gL1wRl-AlOaPnul0pj7kwv3RI&cs=792x0" alt="Точка восстановления" class="screenshot-img">
+        </div>
+
+        <!-- Шаг 1: BoosterX -->
+        <div class="card" id="step1">
+            <h2><i class="fas fa-download"></i> 1. Запуск инструмента BoosterX</h2>
+            <p>Перейдите на сайт <a href="https://boosterx.org/ru/" target="_blank" class="btn btn-download" style="display:inline-flex; margin:0 0.5rem;">Скачать BoosterX</a> и нажмите «Download/Скачать».</p>
+            <img src="https://sun9-43.userapi.com/s/v1/ig2/uu1sVsB_6D8grHwiKYY3enjPNjiWFagqqkKBEA-fP-jHCoh6eMYCvBYIztDpAw-JyRKqxy5vwp-jsKt8bVHtuneZ.jpg?quality=95&as=32x8,48x12,72x19,108x28,160x42,240x63,360x94,480x125,540x141,640x167,687x179&from=bu&u=RS8Kn6n77Kmp8dlO4HZ79KP7pC3mp5WkhX0sfTl_wj4&cs=687x0" alt="Скачать BoosterX" class="screenshot-img">
+            <p>После установки откройте <code>BoosterX.exe</code>.</p>
+            <img src="https://sun9-9.userapi.com/s/v1/ig2/w3wiAtsCa-bXFKC0hQfbZ5Tce4DHC4blFtwVoSeq617sUs7GC8zH0Ixa46Tq9pYZerIO70LZnVH6S8JmNMK2uiNd.jpg?quality=95&as=32x22,48x32,72x49,108x73,160x108,240x162,360x243,416x281&from=bu&u=hTY-J6vf7J05m5867SNkkfZF_TgvZc3FSJy2UwBYr6g&cs=416x0" alt="Файл BoosterX" class="screenshot-img">
+            <img src="https://sun9-54.userapi.com/s/v1/ig2/1e_Utl3NB2ETb0H6a0NDOq0HCH2Uc6sZTF7tzrts-m-ICxlDnDP1gRev_KoqcEWoKVSSTvYGDjPH5Na_PyJJ3XTQ.jpg?quality=95&as=32x22,48x34,72x50,108x75,160x112,240x168,360x252,480x336,540x377,598x418&from=bu&u=GRHzU_HGoJP5NCgscZRRnDN6G7qGHXQd-_GG3uBWHlE&cs=598x0" alt="Окно BoosterX" class="screenshot-img">
+            <p>Откройте вторую вкладку слева — «Оптимизация».</p>
+            <!-- Два скриншота в строке без растягивания -->
+            <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; margin: 1.5rem 0;">
+                <img src="https://sun9-65.userapi.com/s/v1/ig2/B2CpnVu3LPhM4CDuCaiOCtngBSBtG3jf9nAjLXkf6QZuu0Jk4mHV0NMJgMYL3o9CjexB7wje_fDZi4MjPW8Ji-bE.jpg?quality=95&as=32x100,48x149,72x224,108x336,160x498,161x501&from=bu&u=845_qAoMTCnNy8LglSzfE-JLXXgTIb6NtDNcujGBceg&cs=161x0" 
+                     alt="Вкладка Оптимизация" 
+                     class="screenshot-img" 
+                     style="flex: 0 1 auto; max-width: 100%; height: auto; margin: 0;">
+                <img src="https://sun9-69.userapi.com/s/v1/ig2/YrezJPjZZFPfvBDzBrgbxQ4dbvxZUB5fPd0l5Wo0bjaD9gyu92TAOTrSW44nzn--53eKagR-ZMgIuJhJhWz6vcXm.jpg?quality=95&as=32x23,48x34,72x51,108x77,160x114,240x171,360x257,480x342,540x385,595x424&from=bu&u=ZgjFNpkuwNBN_l1fYKwyIwW_b0tyHNzuNceXFq9pxxo&cs=595x0" 
+                     alt="Оптимизация BoosterX" 
+                     class="screenshot-img" 
+                     style="flex: 0 1 auto; max-width: 100%; height: auto; margin: 0;">
+            </div>
+            <p>Слева снизу найдите вкладку «Быстрые методы».</p>
+            <img src="https://sun9-16.userapi.com/s/v1/ig2/K7Kw9TOqAMFxSdJO1aYRZrdao2ovqmzZPBU0QXiwyiFUdRKPeChZC6a9qaLCbF_LCAlamneWy2qsAq3Hpk50siF5.jpg?quality=95&as=32x4,48x6,72x10,108x14,160x21,240x32,360x48,480x64,540x72,567x76&from=bu&u=lv_xkUBubEJOI_c73W8xXU3Cz6Qz8OtKRptRNWsnT5o&cs=567x0" alt="Быстрые методы" class="screenshot-img">
+            <p>Для FREE версии выберите «Оптимальная/Базовая».</p>
+            <img src="https://sun9-73.userapi.com/s/v1/ig2/bg_4pRrMm9NaDznZ_7WM-v0jp4d78U3nSWZI3ngaGdJEWT5PcGd9uOa_MttoZgNP9EUNOoJPDmqtfavaQYDcGBqp.jpg?quality=95&as=32x84,48x126,72x189,108x283,160x419,194x508&from=bu&u=uyVN2Iqboe6IvL_a6kIiM25kAXCyU1S2oqtIvD50RiI&cs=194x0" alt="Оптимальная/Базовая" class="screenshot-img">
+            <p>После выбора вокруг вкладок появятся числа изменений. Вы можете зайти и проверить, что именно меняется. Если что-то не нравится — просто уберите галочку.</p>
+            <img src="https://sun9-71.userapi.com/s/v1/ig2/LskQBb3Xb7HvB3kW2RSOfEj1ZJS89mMjm3L-VaWjehUlJkhZMtHQmTlPIc0kTffMoqgsKVLRBfMyZbw8F69QykfU.jpg?quality=95&as=32x25,48x37,72x56,108x84,160x124,240x186,360x279,480x372,511x396&from=bu&u=jSnK3ZD5hrUpTepLeY6fowl6NLyKxV03jOLv8jGewrc&cs=511x0" alt="Изменения" class="screenshot-img">
+            <p>Когда всё устраивает — нажмите «Применить».</p>
+            <img src="https://sun9-88.userapi.com/s/v1/ig2/qe2muivT0d_FiG3oCGZF4YSvqkEaInfHB1nG1zApBXrGH0fCuu4B1HE4Y6XY422uDUnAhBrbjNNozoxsG1rY_Dmz.jpg?quality=95&as=32x23,48x35,72x52,108x78,160x116,240x174,360x261,480x348,540x391,598x433&from=bu&u=pXJ9IDWa381uXYKJ_aIKtqClTFrtLlzct1jNxKGeA2M&cs=598x0" alt="Применить" class="screenshot-img">
+            <p>После завершения появится окно с информацией: что именно было удалено, сколько места освобождено, на сколько процентов оптимизирована система.</p>
+            <div class="warning-box">
+                <i class="fas fa-check-circle"></i> <strong>Результат в играх:</strong> снижается фоновая нагрузка → стабильнее 1% low (минимальный FPS), уменьшается задержка ввода. Прирост FPS +10–30% (на слабых ПК часто больше).
+            </div>
+        </div>
+
+        <!-- Шаг 2: Настройки Панели NVIDIA -->
+        <div class="card" id="step2">
+            <h2><i class="fas fa-sliders-h"></i> 2. Настройки Панели NVIDIA</h2>
+            <p>Откройте поиск и найдите «Панель управления NVIDIA».</p>
+            <img src="https://sun9-85.userapi.com/s/v1/ig2/uK7CewGKgGGeiInSsAPxzokGHBPOU_R1QfUl8GB37dHTOxvsl6zPXHI45mnmZyDU1CitixEhogew1JO2jhZx_dbT.jpg?quality=95&as=32x26,48x39,72x59,108x88,160x131,240x196,360x294,480x392,540x441,598x488&from=bu&u=PhTjMMbyy-U_qc9egWBCU3V1RAcV1cxgl4yrsyODZ0k&cs=598x0" alt="Поиск NVIDIA" class="screenshot-img">
+            <p>Запустите приложение.</p>
+            <img src="https://sun9-18.userapi.com/s/v1/ig2/XdPdVMbLUCmInqts4c3VvRW3bD--WPbM40axVY5uNKRNRErd2t8mK7OxEUxk_AkEJLwya0aoZAnhuDTeIAz4F5Rl.jpg?quality=95&as=32x21,48x32,72x48,108x73,160x107,240x161,360x242,480x322,540x363,591x397&from=bu&u=aJskmJDtUJD6wkDuXhIzlNVM0O9pwZM5J1NOnf3URDs&cs=591x0" alt="NVIDIA 1" class="screenshot-img">
+            <img src="https://sun9-33.userapi.com/s/v1/ig2/u4ky-Rp2JUD43B2_1_pCP5uaABz9sxHJLQzZsjPwHeIoSatRm8XIlUeLVJhZ1RHzfJELFzn5et82_KmxATkB6hqn.jpg?quality=95&as=32x25,48x37,72x55,108x83,160x123,240x184,360x276,480x369,517x397&from=bu&u=rkh7W8mCAIpwrPcSEO0ontHQsxeRlZWcP5Hfmb3c3KM&cs=517x0" alt="NVIDIA 2" class="screenshot-img">
+            <img src="https://sun9-64.userapi.com/s/v1/ig2/R8N_8wpDSv-CWtY3t00d1V6hXGo9uQtqvDovzWWexIOMeB2S3aYY9zNpPD3fjVZIoYaWhV5V4m2hMJaP0lMP0hXk.jpg?quality=95&as=32x25,48x37,72x56,108x84,160x124,240x186,360x279,480x372,518x402&from=bu&u=MIO5Be5W5gb13F4w32PrQhbMVzq-XUWHYDdlZJ_n1vE&cs=518x0" alt="NVIDIA 3" class="screenshot-img">
+            <p>Выставите настройки, как на скриншотах. Это даст как минимум небольшой прирост FPS.</p>
+        </div>
+
+        <!-- Шаг 3: Настройки визуальных эффектов Windows -->
+        <div class="card" id="step3">
+            <h2><i class="fas fa-desktop"></i> 3. Настройка визуальных эффектов Windows</h2>
+            <ol>
+                <li>Откройте Проводник, ПКМ на «Этот компьютер» → «Свойства».</li>
+                <li>Слева «Дополнительные параметры системы» → вкладка «Дополнительно» → «Быстродействие» → «Параметры».</li>
+                <li>Перейдите на вкладку «Визуальные эффекты».</li>
+                <li>Выставите настройки, как на скриншоте, и нажмите «Применить».</li>
+            </ol>
+            <img src="https://sun9-10.userapi.com/s/v1/ig2/QxmzTtKCiE3MCGBIGUj-UTOlplfJZJkcC7hOIOqznVmAeJeF6PkHjYoZinQONi2p3XBwEHc2RDy-XwLBXyNeY0sn.jpg?quality=95&as=32x48,48x72,72x108,108x162,160x240,240x360,360x540,409x613&from=bu&u=74x1qG4YdS8NNLpZsaZO2GNkbz1R8bl1USd2-_ulSL8&cs=409x0" alt="Визуальные эффекты" class="screenshot-img">
+        </div>
+
+        <!-- Шаг 4: План электропитания -->
+        <div class="card" id="step4">
+            <h2><i class="fas fa-bolt"></i> 4. Настройка плана электропитания</h2>
+            <p>Пуск → Панель управления → Электропитание → выберите <strong>«Высокая производительность»</strong>.</p>
+            <p><em>Примечание для тех, у кого нет пункта «Электропитание»:</em></p>
+            <img src="https://sun9-10.userapi.com/s/v1/ig2/Y-zfpK03FFTbq5Ejp65paXEU-3r8UiNo5xkEUxlMDKVM9v4JabKEA9NBDJay8lRtenxm4mBRuN1ceTJ4TGSQ-Z3v.jpg?quality=95&as=32x14,48x21,72x32,108x48,160x71,240x107,360x161,480x215,540x241,631x282&from=bu&u=ldxu2LVRvMbMLZPhmCAQEs7HYV9aBHm1PuPuE4x9AHU&cs=631x0" alt="Панель управления" class="screenshot-img">
+            <p>Выберите категорию «Крупные значки».</p>
+            <img src="https://sun9-52.userapi.com/s/v1/ig2/5bpsT8M8Jt_4tKnKEFIlpW6dnNqM_kZ7EbrO7df3tCSq3VCrDiLQSpiA0yWOlK8NAyvsyiNi27kmFJJ2AZqpV9ov.jpg?quality=95&as=32x11,48x17,72x25,108x37,160x55,240x83,360x124,480x165,540x186,640x221,650x224&from=bu&u=-HsRI7dBRXzndvDgNgLm7-6Gv1rli8b8GTkz0cQOjTk&cs=650x0" alt="Крупные значки" class="screenshot-img">
+            <p>Найдите «Электропитание» в списке.</p>
+            <img src="https://sun9-28.userapi.com/s/v1/ig2/pIduIw38sjJRL59-ZeKJtDNuLAl0JR9k5uNKGgXWBU9skaNvjFsPX_Ajxavvp1sFY6IwuSk0XNpn7qcI0IPf_5Ti.jpg?quality=95&as=32x14,48x21,72x31,108x47,160x70,240x105,360x157,480x209,540x235,629x274&from=bu&u=42hiMVTwb-i8Sxu1s-_XTzELOtrfh1kY0Qr3_vYiaow&cs=629x0" alt="Электропитание" class="screenshot-img">
+        </div>
+
+        <!-- Шаг 5: Privazer -->
+        <div class="card" id="step5">
+            <h2><i class="fas fa-broom"></i> 5. Очистка кэша и мусора (Privazer)</h2>
+            <p>Так как CCleaner ушёл из России, использую аналог — Privazer.</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1rem 0;">
+                <a href="https://privazer.com/ru/" target="_blank" class="btn btn-download"><i class="fas fa-download"></i> Скачать с официального сайта</a>
+                <a href="https://www.softportal.com/software-31108-privazer.html" target="_blank" class="btn btn-download"><i class="fas fa-download"></i> Зеркало SoftPortal</a>
+            </div>
+            <p>Запустите <code>Privazer.exe</code>.</p>
+            <img src="https://sun9-35.userapi.com/s/v1/ig2/4ngWlYO62mxXovhk5Sw6WjF_xrbBOXNl0JTc-gZ-1LhV8LOuvP-9GXt_tKbSqUgR8Q4BCMB_P96iakjRW2bVLGOm.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,350x263&from=bu&u=GEhtI8jLP0PIeQ587ON-kr_BPNgQtBQRXzYa6Xu3bgA&cs=350x0" alt="Первое окно" class="screenshot-img">
+            <p>Нажмите «Далее».</p>
+            <img src="https://sun9-20.userapi.com/s/v1/ig2/wtLMgfFNVFQzkAt26OdjZeqr0m9xoU8vvrhZOs8N3nxu2B4AfkgXzWWq4Q5Xkv8twn10KLDZpwBJtopk3TDWDzVZ.jpg?quality=95&as=32x23,48x35,72x53,108x79,160x117,240x176,360x264,480x352,540x396,629x461&from=bu&u=Eo2TLa1ijlOPk5Tr2dw5wCh7F7Qy5UKqu0U_81m-yj4&cs=629x0" alt="Приветствие" class="screenshot-img">
+            <img src="https://sun163-1.userapi.com/s/v1/ig2/k5XjawSEhjQj87SgmdKoXPSrUOMLzq7-nrrujGIPoY7ePXFsyCrwX_p1ytC1BqmYVL705jPX6WMmAT3YVe5bdC7k.jpg?quality=95&as=32x23,48x35,72x53,108x79,160x117,240x175,360x263,480x351,540x394,586x428&from=bu&u=tsuCP6WhMfe2qtsHGXoX2yydEE8OgDHHVu9abH5yu04&cs=586x0" alt="Выбор режима" class="screenshot-img">
+            <p>Выберите «Продвинутый пользователь» (или «Простой» — разница небольшая). Ответьте на 19–20 вопросов о том, что будет очищаться.</p>
+            <img src="https://sun9-48.userapi.com/s/v1/ig2/7N3SRBOt5SH1G_Hs9p092IAmU_FrsFcE23MW9NDYKSxaBCbjRd84FP4F-aFwFdR1_CfnRH5f0_wHDiM_qAw0hfTX.jpg?quality=95&as=32x25,48x38,72x57,108x86,160x127,240x191,360x286,480x382,540x429,571x454&from=bu&u=bmIYW6hV6tELWEEYMAZlVKmM0fiNwVlYb55LplQE2Y4&cs=571x0" alt="Вопросы 1" class="screenshot-img">
+            <img src="https://sun9-57.userapi.com/s/v1/ig2/y9GxhrQIz6it6ZTVCg2w4f5pOtMw3-vx9Cn4E7Qa4KNzrrXg_wzKC4ik7ywGSgyxe6B0L2A55N8fJxqiAHfyXnMA.jpg?quality=95&as=32x24,48x35,72x53,108x80,160x118,240x177,360x266,480x354,540x398,629x464&from=bu&u=MmG18edilL3gl_f9_VYuT0wcPlf_ja-R5KfsSsjuVWw&cs=629x0" alt="Вопросы 2" class="screenshot-img">
+            <p><strong>Важно:</strong> на моменте с Cookie проверьте, все ли нужные сайты сохранены.</p>
+            <p>После ответов нажмите «СКАНИРОВАНИЕ», а затем запустите очистку.</p>
+            <img src="https://sun9-62.userapi.com/s/v1/ig2/ypKL8_5dtsre6_AQG12ijD1U9McMXEuepa8wMdeZDznKugkfbpm0g4rDdgaQoHyU_abKrRrUQDWxbD7NHBDVZXMZ.jpg?quality=95&as=32x23,48x34,72x51,108x76,160x113,240x169,360x254,480x339,540x381,601x424&from=bu&u=xesy6QfpIl2nO0PyAtfIhKpJOXHnP-sz1ifjHqrUyOA&cs=601x0" alt="Сканирование" class="screenshot-img">
+            <p>Готово! Весь лишний мусор удалён.</p>
+        </div>
+
+        <!-- Шаг 6: Автозагрузка -->
+        <div class="card" id="step6">
+            <h2><i class="fas fa-tasks"></i> 6. Очищаем автозагрузку и лишние сервисы</h2>
+            <ol>
+                <li>Нажмите <code>Win + R</code>, введите <code>msconfig.exe</code> и нажмите Enter.</li>
+                <li>Перейдите на вкладку «Службы».</li>
+                <li>Установите галочку «Не отображать службы Microsoft».</li>
+                <li>Снимите галочки со всех служб, которыми не пользуетесь. Не отключайте античиты и критически важные программы.</li>
+            </ol>
+            <img src="https://sun9-43.userapi.com/s/v1/ig2/hwaPpyGFIAsi4J7uIKG7KhNcS-5jyPjbxQFiJD0ZOzxgK5tbVFSEwM3YUk9BoNQqueRE_kOpPKtLgYQPGjpqde_o.jpg?quality=95&as=32x22,48x32,72x49,108x73,160x108,240x162,360x243,480x324,540x364,569x384&from=bu&u=Urq61n_BFKMqfkSUTtxYkFgixINa-KJRumTnrMuxV3E&cs=569x0" alt="msconfig" class="screenshot-img">
+        </div>
+
+        <!-- Шаг 7: Настройка звука -->
+        <div class="card" id="step7">
+            <h2><i class="fas fa-volume-up"></i> 7. Настройка звука Windows</h2>
+            <ol>
+                <li>ПКМ на значок динамика в трее → «Устройства воспроизведения».</li>
+                <li>Выберите устройство по умолчанию → «Свойства» → вкладка «Дополнительно».</li>
+                <li>В выпадающем списке выберите: 16 бит, 44100 Гц.</li>
+                <li>Если есть вкладка с улучшениями, нажмите «Отключить все».</li>
+                <li>Аналогично настройте устройства записи.</li>
+            </ol>
+            <img src="https://sun9-47.userapi.com/s/v1/ig2/U6wZrfVRZq4Pp6TRhwXJFPeBxGGaehqHDBClvBCw26eeWYIJ2ee5xXyUOHhKGCiRu5oo8gUZo7dLRmLud_mKG1uK.jpg?quality=95&as=32x15,48x23,72x34,108x51,160x76,240x114,360x172,480x229,540x257,600x286&from=bu&u=QNYAHtf76McIPgOVKQR3sK9lEtICmnM4bNU2Li9ExEw&cs=600x0" alt="Настройки звука" class="screenshot-img">
+        </div>
+
+        <!-- Общие советы -->
+        <div class="card" id="tips">
+            <h2><i class="fas fa-lightbulb"></i> Общие советы</h2>
+            <p>Не держите множество запущенных программ во время игры — особенно браузеры, Razer Synapse, Logitech Gaming Software. Мой трей обычно выглядит так:</p>
+            <img src="https://sun9-21.userapi.com/s/v1/ig2/xGNrKoJKMJodM3tItJw3uBMOcms-zTxB_illrVJ3v46nx-In5QAGsGTdVNwZVRgxLYdhBDnUi-tda-fDxknVISII.jpg?quality=95&as=32x31,48x47,72x71,108x106,119x117&from=bu&u=oCkYYD_0VtDEYGkPWumje_VARVjPEj065xr0YzEj7FM&cs=119x0" alt="Трей" class="screenshot-img">
+        </div>
+
+        <!-- Шаг 8: Файл подкачки -->
+        <div class="card" id="step8">
+            <h2><i class="fas fa-memory"></i> 8. Настройка файла подкачки</h2>
+            <ol>
+                <li>ПКМ на «Этот компьютер» → «Свойства» → «Дополнительные параметры системы».</li>
+                <li>Вкладка «Дополнительно» → «Быстродействие» → «Параметры».</li>
+                <li>Снова вкладка «Дополнительно» → «Виртуальная память» → «Изменить».</li>
+                <li>Поставьте на системный диск 8 ГБ (8192 МБ). Даже при 32+ ГБ ОЗУ файл подкачки обязателен, хотя бы 2–4 ГБ. Можно выбрать «Автоматически выбирать объем».</li>
+            </ol>
+            <img src="https://sun9-4.userapi.com/s/v1/ig2/rkgDYrBAgTcCtMms123rgL2hvfMOpSmo7CQ2vuRg9nM-7_3K2N_hSBj647a_MEU8m7jKZH98bmoNqszAeAAlnObG.jpg?quality=95&as=32x43,48x65,72x97,108x145,160x215,240x323,360x484,385x518&from=bu&u=ntjH-Y05M2oVj4o82VI7EiXXed38Oflk5vNuHGFcThM&cs=385x0" alt="Файл подкачки" class="screenshot-img">
+        </div>
+
+        <!-- Заключение -->
+        <div class="card">
+            <h2><i class="fas fa-check-circle"></i> Заключение</h2>
+            <p>На этом всё. Уверен, этих шагов более чем достаточно для отличной оптимизации. Буду очень рад, если вы оставите отзыв — это невероятно помогает продолжать делать качественные гайды на FunPay.</p>
+        </div>
+
+        <div class="footer">
+            <i class="far fa-copyright"></i> ShizzyBoost — профессиональные гайды по оптимизации ПК.
+        </div>
+    </div>
+</div>
+</body>
+</html>
